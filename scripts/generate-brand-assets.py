@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the editable Pomodoro Float brand SVGs into macOS-ready assets."""
+"""Render the Pomodoro Float brand assets and build the macOS app icon."""
 
 from pathlib import Path
 import subprocess
@@ -9,6 +9,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "branding"
 OUT.mkdir(parents=True, exist_ok=True)
+ICON_SOURCE = OUT / "pomodoro-float-icon-source.png"
 
 
 def svg(content: str, width: int = 1024, height: int = 1024) -> str:
@@ -134,7 +135,9 @@ def concept_sheet() -> str:
 write("concept-a-face-dial.svg", DEFS + FRONT_CUBE)
 write("concept-b-top-dial.svg", DEFS + TOP_CUBE)
 write("concept-c-orbit.svg", DEFS + ORBIT_CUBE)
-icon_svg = write("pomodoro-float-icon.svg", DEFS + FRONT_CUBE)
+write("pomodoro-float-icon.svg",
+      '<image href="pomodoro-float-icon-source.png" width="1024" height="1024" '
+      'preserveAspectRatio="xMidYMid slice"/>')
 write("pomodoro-float-logo-light.svg", logo(False), 1200, 250)
 write("pomodoro-float-logo-dark.svg", logo(True), 1200, 250)
 write("preview-light.svg", preview(False), 1400, 700)
@@ -142,9 +145,13 @@ write("preview-dark.svg", preview(True), 1400, 700)
 write("concept-sheet.svg", concept_sheet(), 1800, 765)
 
 for name in ("concept-a-face-dial", "concept-b-top-dial", "concept-c-orbit",
-             "pomodoro-float-icon", "pomodoro-float-logo-light", "pomodoro-float-logo-dark",
+             "pomodoro-float-logo-light", "pomodoro-float-logo-dark",
              "preview-light", "preview-dark", "concept-sheet"):
     raster(OUT / f"{name}.svg", OUT / f"{name}.png")
+
+subprocess.run(["sips", "-z", "1024", "1024", str(ICON_SOURCE),
+                "--out", str(OUT / "pomodoro-float-icon.png")],
+               check=True, capture_output=True)
 
 with tempfile.TemporaryDirectory() as temporary:
     iconset = Path(temporary) / "PomodoroFloat.iconset"
